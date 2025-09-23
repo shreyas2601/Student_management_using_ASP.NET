@@ -10,6 +10,13 @@ namespace CMART.GAMES.INFRASTRUCTURE.TEST
 {
     public class StudentRepoTests
     {
+        public class DummySettings : IStudentStoreDatabaseSettings
+        {
+            public string DatabaseName { get; set; } = "test";
+            public string studentsCollectionName { get; set; } = "students";
+            public string ConnectionString { get; set; } = "mongodb://localhost:27017";
+        }
+
         [Fact]
         public void Create_AddsStudentWithGeneratedId_WhenIdIsMissing()
         {
@@ -18,6 +25,7 @@ namespace CMART.GAMES.INFRASTRUCTURE.TEST
             var mockDatabase = new Mock<IMongoDatabase>();
             var mockClient = new Mock<IMongoClient>();
 
+            // Setup the database/collection chain
             mockDatabase
                 .Setup(db => db.GetCollection<Student>("students", null))
                 .Returns(mockCollection.Object);
@@ -54,28 +62,31 @@ namespace CMART.GAMES.INFRASTRUCTURE.TEST
         {
             // Arrange
             var students = new List<Student>
-            {
-                new Student { Id = "1" },
-                new Student { Id = "2" }
-            };
+    {
+        new Student { Id = "1" },
+        new Student { Id = "2" }
+    };
+
+            var mockCursor = new Mock<IAsyncCursor<Student>>();
+            mockCursor.Setup(_ => _.Current).Returns(students);
+            mockCursor
+                .SetupSequence(_ => _.MoveNext(It.IsAny<CancellationToken>()))
+                .Returns(true)
+                .Returns(false);
 
             var mockCollection = new Mock<IMongoCollection<Student>>();
-            var mockCursor = new Mock<IAsyncCursor<Student>>();
-            var mockDatabase = new Mock<IMongoDatabase>();
-            var mockClient = new Mock<IMongoClient>();
-
-            // Simulate cursor returning one batch with two students
-            mockCursor.SetupSequence(c => c.MoveNext(It.IsAny<CancellationToken>()))
-                      .Returns(true)
-                      .Returns(false);
-            mockCursor.SetupGet(c => c.Current).Returns(students);
-
             mockCollection
-                .Setup(c => c.FindSync(It.IsAny<FilterDefinition<Student>>(), null, default))
+                .Setup(c => c.FindSync(It.IsAny<FilterDefinition<Student>>(),
+                                       It.IsAny<FindOptions<Student, Student>>(),
+                                       It.IsAny<CancellationToken>()))
                 .Returns(mockCursor.Object);
+
+            var mockDatabase = new Mock<IMongoDatabase>();
             mockDatabase
                 .Setup(db => db.GetCollection<Student>("students", null))
                 .Returns(mockCollection.Object);
+
+            var mockClient = new Mock<IMongoClient>();
             mockClient
                 .Setup(c => c.GetDatabase("test", null))
                 .Returns(mockDatabase.Object);
@@ -88,16 +99,13 @@ namespace CMART.GAMES.INFRASTRUCTURE.TEST
 
             // Assert
             Assert.Equal(2, result.Count);
-            Assert.Contains(result, s => s.Id == "1");
-            Assert.Contains(result, s => s.Id == "2");
+            Assert.Equal("1", result[0].Id);
+            Assert.Equal("2", result[1].Id);
         }
 
-        // Minimal settings object for the repo (implements required setters)
-        private class DummySettings : IStudentStoreDatabaseSettings
-        {
-            public string DatabaseName { get; set; } = "test";
-            public string studentsCollectionName { get; set; } = "students";
-            public string ConnectionString { get; set; } = "mongodb://localhost";
-        }
     }
 }
+
+
+
+

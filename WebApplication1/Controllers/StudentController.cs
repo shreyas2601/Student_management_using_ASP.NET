@@ -1,6 +1,9 @@
 ﻿using CMART.GAMES.CORE;       
 using CMART.GAMES.SERVICE;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
+
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -12,19 +15,30 @@ namespace CMART.GAMES.API.Controllers
     {
         private readonly IStudentServices studentservice;
 
-        public StudentController(IStudentServices studentservice)
+        private readonly ILogger<StudentController> _logger;
+      
+       
+        
+
+        public StudentController(IStudentServices studentservice, ILogger<StudentController> logger)
         {
             this.studentservice = studentservice;
+            _logger = logger;
         }
+      //  [Authorize(policy: "RequireAdminRole")]
         // GET: api/<StudentController>
-        [HttpGet]
+        [HttpGet()]
         public ActionResult<List<Student>> Get()
         {
+            _logger.LogInformation("Getting all students");
+            _logger.LogWarning("This is a warning log example.");
+            _logger.LogTrace("i am tracing");
             return studentservice.Get();
         }
 
         // GET api/<StudentController>/5
         [HttpGet("{id}")]
+
         public ActionResult<Student> Get(string id)
         {
             var student = studentservice.Get(id);

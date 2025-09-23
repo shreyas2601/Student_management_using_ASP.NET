@@ -1,4 +1,5 @@
 using CMART.GAMES.CORE;
+using CMART.GAMES.CORE.Logger;
 using CMART.GAMES.INFRASTRUCTURE;
 using CMART.GAMES.SERVICE;
 using MongoDB.Driver;
@@ -18,7 +19,13 @@ builder.Services.AddSingleton<IMongoClient>(s =>
 builder.Services.AddScoped<IStudentServices, StudentServices>();
 builder.Services.AddScoped<IStudentRepo, StudentRepo>();
 
+
 builder.Services.AddControllers();
+
+//for the loging purpose
+
+builder.Services.AddLogging();
+builder.Logging.AddProvider(new SimpleFileLoggerProvider("Logs/Log.txt"));
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
