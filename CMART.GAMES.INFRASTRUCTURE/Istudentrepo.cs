@@ -2,7 +2,7 @@
 using CMART.GAMES.CORE;
 
 namespace CMART.GAMES.INFRASTRUCTURE
-{
+{// IStudentRepo defines the CRUD operations for Student entities.
     public interface IStudentRepo
     {
         List<Student> Get();

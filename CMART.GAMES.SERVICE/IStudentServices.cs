@@ -3,6 +3,7 @@ using CMART.GAMES.CORE;
 
 namespace CMART.GAMES.SERVICE
 {
+    // IStudentServices defines the CRUD operations for Student entities.
     public interface IStudentServices
     {
         List<Student> Get();

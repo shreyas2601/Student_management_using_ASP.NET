@@ -14,7 +14,9 @@
 
 	<ItemGroup>
 		<!-- MongoDB Driver required for IMongoClient, ObjectId, IMongoCollection -->
+		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.14.0" />
 		<PackageReference Include="MongoDB.Driver" Version="3.5.0" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
 	</ItemGroup>
 
 </Project>

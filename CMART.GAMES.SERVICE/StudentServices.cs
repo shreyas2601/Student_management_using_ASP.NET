@@ -4,14 +4,18 @@ using CMART.GAMES.INFRASTRUCTURE;
 
 namespace CMART.GAMES.SERVICE
 {
+    // StudentServices implements IStudentServices to provide CRUD operations for Student entities.
     public class StudentServices : IStudentServices
     {
         private readonly IStudentRepo _repo;
 
+        // Constructor with dependency injection for the student repository
         public StudentServices(IStudentRepo repo)
         {
             _repo = repo;
         }
+
+        // Create adds a new Student entity using the repository
 
         public Student Create(Student student) => _repo.Create(student);
 
